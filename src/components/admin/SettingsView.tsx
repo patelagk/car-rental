@@ -1,7 +1,14 @@
 import { Check, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Car, SiteSettings } from '../../types/rental.ts';
-import { getCarSlug, SEO_PAGES } from '../../data/seo.ts';
+import {
+  getCarSlug,
+  getPageCanonicalUrl,
+  getPageRobots,
+  LIVE_SITE_ORIGIN,
+  SEO_PAGES,
+  SELF_CANONICAL_PAGE_KEYS,
+} from '../../data/seo.ts';
 import { compressImageFile } from '../../utils/imageCompress.ts';
 
 interface SettingsViewProps {
@@ -34,6 +41,20 @@ export function SettingsView({ settings, cars, token, onSaveSettings }: Settings
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const selectedStaticPage = SEO_PAGES.find((page) => page.key === selectedSeoPage);
+  const hasFixedCanonical = SELF_CANONICAL_PAGE_KEYS.some((key) => key === selectedSeoPage);
+  const selectedCanonical =
+    selectedStaticPage && hasFixedCanonical
+      ? getPageCanonicalUrl(selectedStaticPage, {}, LIVE_SITE_ORIGIN)
+      : pageSeo[selectedSeoPage]?.canonicalUrl || '';
+  const selectedRobots =
+    selectedStaticPage?.key === 'hatchback'
+      ? getPageRobots(selectedStaticPage, pageSeo[selectedSeoPage] || {}, cars)
+      : hasFixedCanonical
+        ? 'index,follow'
+        : pageSeo[selectedSeoPage]?.robots || 'index,follow';
+  const hasAutomaticRobots =
+    selectedStaticPage?.key === 'hatchback' || hasFixedCanonical;
 
   useEffect(() => {
     if (!settings) return;
@@ -257,20 +278,26 @@ export function SettingsView({ settings, cars, token, onSaveSettings }: Settings
           </div>
           <div>
             <label htmlFor="seo-canonical" className="block text-xs font-medium text-neutral-300 mb-1">
-              Canonical URL (optional absolute URL)
+              Canonical URL{hasFixedCanonical ? '' : ' (optional absolute URL)'}
             </label>
             <input
               id="seo-canonical"
               type="url"
-              value={pageSeo[selectedSeoPage]?.canonicalUrl || ''}
+              value={selectedCanonical}
+              disabled={hasFixedCanonical}
               onChange={(e) =>
                 setPageSeo((current) => ({
                   ...current,
                   [selectedSeoPage]: { ...current[selectedSeoPage], canonicalUrl: e.target.value },
                 }))
               }
-              className="w-full h-10 px-3 bg-[#09090B] border border-neutral-800 rounded-lg text-sm text-white"
+              className="w-full h-10 px-3 bg-[#09090B] border border-neutral-800 rounded-lg text-sm text-white disabled:opacity-70"
             />
+            {hasFixedCanonical && (
+              <p className="mt-1 text-[11px] text-neutral-500">
+                This page always uses its own canonical URL.
+              </p>
+            )}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -279,7 +306,8 @@ export function SettingsView({ settings, cars, token, onSaveSettings }: Settings
               </label>
               <select
                 id="seo-robots"
-                value={pageSeo[selectedSeoPage]?.robots || 'index,follow'}
+                value={selectedRobots}
+                disabled={hasAutomaticRobots}
                 onChange={(e) =>
                   setPageSeo((current) => ({
                     ...current,
@@ -289,12 +317,21 @@ export function SettingsView({ settings, cars, token, onSaveSettings }: Settings
                     },
                   }))
                 }
-                className="w-full h-10 px-3 bg-[#09090B] border border-neutral-800 rounded-lg text-sm text-white"
+                className="w-full h-10 px-3 bg-[#09090B] border border-neutral-800 rounded-lg text-sm text-white disabled:opacity-70"
               >
                 <option value="index,follow">index,follow</option>
                 <option value="noindex,follow">noindex,follow</option>
                 <option value="noindex,nofollow">noindex,nofollow</option>
               </select>
+              {selectedStaticPage?.key === 'hatchback' ? (
+                <p className="mt-1 text-[11px] text-neutral-500">
+                  Indexability is automatic: active hatchback inventory enables indexing; without inventory, this page is noindex,follow until its content is sufficient.
+                </p>
+              ) : hasFixedCanonical ? (
+                <p className="mt-1 text-[11px] text-neutral-500">
+                  This page remains indexable with index,follow.
+                </p>
+              ) : null}
             </div>
             <div>
               <label htmlFor="seo-og-image" className="block text-xs font-medium text-neutral-300 mb-1">

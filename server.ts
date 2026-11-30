@@ -25,6 +25,7 @@ import {
   getCarSlug,
   normalizePrimaryDomainUrl,
   SEO_PAGES,
+  SELF_CANONICAL_PAGE_KEYS,
   slugify,
 } from './src/data/seo.ts';
 import {
@@ -969,6 +970,7 @@ async function startServer() {
         ]);
         for (const [key, override] of Object.entries(body.pageSeo)) {
           if (!validPageKeys.has(key) || !override || typeof override !== 'object') continue;
+          const fixedSeoBehavior = SELF_CANONICAL_PAGE_KEYS.some((pageKey) => pageKey === key);
           const clean = {
             title: typeof override.title === 'string' ? override.title.trim().slice(0, 70) : '',
             description:
@@ -976,10 +978,16 @@ async function startServer() {
                 ? override.description.trim().slice(0, 200)
                 : '',
             canonicalUrl:
-              typeof override.canonicalUrl === 'string'
-                ? override.canonicalUrl.trim()
-                : '',
-            robots: override.robots,
+              fixedSeoBehavior
+                ? ''
+                : typeof override.canonicalUrl === 'string'
+                  ? override.canonicalUrl.trim()
+                  : '',
+            robots: fixedSeoBehavior
+              ? 'index,follow'
+              : key === 'hatchback'
+                ? undefined
+                : override.robots,
             ogImage: typeof override.ogImage === 'string' ? override.ogImage.trim() : '',
           };
           if (clean.canonicalUrl.length > 2048) {

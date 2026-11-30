@@ -12,12 +12,15 @@ import { SeoPage } from './components/SeoPage.tsx';
 import { PICKUP_HUBS } from './data/fleet.ts';
 import {
   getPageSeoOverride,
+  getPageCanonicalUrl,
+  getPageRobots,
   getSeoPage,
   LIVE_SITE_ORIGIN,
   normalizePrimaryDomainUrl,
   SITE_BRAND_NAME,
   SITE_LOGO_PATH,
 } from './data/seo.ts';
+import type { SeoCarData } from './data/seo.ts';
 import type {
   CarCategory,
   CarWithAvailability,
@@ -26,7 +29,11 @@ import type {
 } from './types/rental.ts';
 import { getDefaultDates } from './utils/whatsapp.ts';
 
-export default function App() {
+interface AppProps {
+  initialSeoCars: SeoCarData[];
+}
+
+export default function App({ initialSeoCars }: AppProps) {
   const [pathname, setPathname] = useState(() => window.location.pathname);
   const previousPathname = useRef(pathname);
 
@@ -52,24 +59,22 @@ export default function App() {
   const [transmission, setTransmission] = useState<TransmissionType | 'All'>('All');
 
   const [cars, setCars] = useState<CarWithAvailability[]>([]);
+  const [seoCars, setSeoCars] = useState<SeoCarData[]>(initialSeoCars);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedCar, setSelectedCar] = useState<CarWithAvailability | null>(null);
 
   const isAdminRoute = pathname.startsWith('/admin');
-  const seoPage = getSeoPage(pathname, cars);
+  const seoPage = getSeoPage(pathname, seoCars);
 
   useEffect(() => {
-    if (isAdminRoute || !seoPage) return;
+    if (isAdminRoute || !seoPage || !settings) return;
     const overrides = getPageSeoOverride(settings, seoPage.key);
     const title = overrides.title?.trim() || seoPage.title;
     const description = overrides.description?.trim() || seoPage.description;
-    const canonical =
-      normalizePrimaryDomainUrl(
-        overrides.canonicalUrl?.trim() || `${LIVE_SITE_ORIGIN}${seoPage.path}`,
-      );
-    const robots = overrides.robots || 'index,follow';
+    const canonical = getPageCanonicalUrl(seoPage, overrides, LIVE_SITE_ORIGIN);
+    const robots = getPageRobots(seoPage, overrides, seoCars);
     document.title = title;
 
     function setMeta(name: string, content: string, property = false) {
@@ -110,7 +115,7 @@ export default function App() {
       document.head.appendChild(canonicalTag);
     }
     canonicalTag.href = canonical;
-  }, [isAdminRoute, seoPage, settings]);
+  }, [isAdminRoute, seoCars, seoPage, settings]);
 
   useEffect(() => {
     if (previousPathname.current === pathname) return;
@@ -152,6 +157,7 @@ export default function App() {
         settings?: SiteSettings;
       };
       setCars(data.cars);
+      setSeoCars(data.cars);
       if (data.settings) {
         setSettings(data.settings);
       }
@@ -172,7 +178,30 @@ export default function App() {
     return <AdminApp onNavigatePublic={() => navigate('/')} />;
   }
   if (seoPage && pathname !== '/') {
-    return <SeoPage page={seoPage} cars={cars} settings={settings} />;
+    return (
+      <SeoPage
+        page={seoPage}
+        cars={seoCars}
+        settings={settings}
+        fleetLoading={loading}
+        fleetError={error}
+      />
+    );
+  }
+  if (/^\/cars\/[^/]+\/?$/.test(pathname)) {
+    const slug = pathname.replace(/\/+$/, '').slice('/cars/'.length);
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-16 text-neutral-950">
+        <h1 className="font-display text-3xl font-bold">Car details</h1>
+        <p className="mt-4 leading-7 text-neutral-700">
+          {loading
+            ? `Loading vehicle details for ${slug}…`
+            : error
+              ? `Unable to load vehicle details for ${slug}. ${error}`
+              : `No current vehicle listing was found for ${slug}.`}
+        </p>
+      </main>
+    );
   }
 
   function handleHeroSearch(params: {

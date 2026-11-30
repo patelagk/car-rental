@@ -3,11 +3,19 @@ import type { Car, CarCategory, PageSeoOverride, SiteSettings } from '../types/r
 export const LIVE_SITE_ORIGIN = 'https://24selfdrive.com';
 export const SITE_BRAND_NAME = '24 Self Drive';
 export const SITE_LOGO_PATH = '/24-self-drive-logo.png';
+export const SELF_CANONICAL_PAGE_KEYS = ['home', 'bhopal'] as const;
 
 export function normalizePrimaryDomainUrl(value: string): string {
   try {
     const url = new URL(value);
-    if (['24selfdrive.in', 'www.24selfdrive.in'].includes(url.hostname.toLowerCase())) {
+    if (
+      [
+        '24selfdrive.com',
+        'www.24selfdrive.com',
+        '24selfdrive.in',
+        'www.24selfdrive.in',
+      ].includes(url.hostname.toLowerCase())
+    ) {
       url.protocol = 'https:';
       url.hostname = '24selfdrive.com';
       url.port = '';
@@ -33,8 +41,32 @@ export interface SeoPageData {
   intro: string;
   sections: SeoSection[];
   category?: CarCategory;
-  car?: Car;
+  car?: SeoCarData;
 }
+
+export type SeoCarData = Pick<
+  Car,
+  | 'id'
+  | 'slug'
+  | 'name'
+  | 'brand'
+  | 'model'
+  | 'modelYear'
+  | 'variant'
+  | 'category'
+  | 'transmission'
+  | 'fuelType'
+  | 'seats'
+  | 'dailyRateInr'
+  | 'freeKmPerDay'
+  | 'description'
+  | 'seoTitle'
+  | 'seoDescription'
+  | 'imageAltText'
+  | 'imageUrl'
+  | 'highlights'
+  | 'status'
+> & { isArchived?: boolean };
 
 export function getPageSeoOverride(
   settings: SiteSettings | null,
@@ -43,14 +75,106 @@ export function getPageSeoOverride(
   return settings?.pageSeo?.[pageKey] ?? {};
 }
 
+const MIN_EMPTY_CATEGORY_WORDS = 100;
+
+export function hasSufficientSeoContent(page: SeoPageData): boolean {
+  const content = [
+    page.intro,
+    ...page.sections.flatMap((section) => [
+      section.heading,
+      ...section.paragraphs,
+      ...(section.items ?? []),
+    ]),
+  ].join(' ');
+  const wordCount = content.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g)?.length ?? 0;
+  return page.sections.length >= 2 && wordCount >= MIN_EMPTY_CATEGORY_WORDS;
+}
+
+export function getPageRobots(
+  page: SeoPageData,
+  override: PageSeoOverride,
+  cars: SeoCarData[],
+): string {
+  if (SELF_CANONICAL_PAGE_KEYS.some((key) => key === page.key)) return 'index,follow';
+  if (page.key === 'hatchback') {
+    const hasInventory = cars.some(
+      (car) => car.category === 'Hatchback' && !car.isArchived,
+    );
+    return hasInventory || hasSufficientSeoContent(page) ? 'index,follow' : 'noindex,follow';
+  }
+  return override.robots || 'index,follow';
+}
+
+export function getPageCanonicalUrl(
+  page: SeoPageData,
+  override: PageSeoOverride,
+  origin: string,
+): string {
+  const canonicalOverride = override.canonicalUrl?.trim();
+  const selfCanonical =
+    SELF_CANONICAL_PAGE_KEYS.some((key) => key === page.key) || !canonicalOverride;
+  return normalizePrimaryDomainUrl(
+    selfCanonical
+      ? new URL(page.path, origin).toString()
+      : canonicalOverride || new URL(page.path, origin).toString(),
+  );
+}
+
+function isSeoCarData(value: unknown): value is SeoCarData {
+  if (!value || typeof value !== 'object') return false;
+  const car = value as Record<string, unknown>;
+  return (
+    typeof car.id === 'string' &&
+    typeof car.name === 'string' &&
+    typeof car.brand === 'string' &&
+    typeof car.model === 'string' &&
+    typeof car.modelYear === 'number' &&
+    typeof car.variant === 'string' &&
+    typeof car.category === 'string' &&
+    ['Hatchback', 'Sedan', 'SUV', 'Luxury'].includes(car.category) &&
+    typeof car.transmission === 'string' &&
+    ['Manual', 'Automatic'].includes(car.transmission) &&
+    typeof car.fuelType === 'string' &&
+    ['Petrol', 'Diesel', 'CNG', 'Electric', 'Petrol / CNG'].includes(car.fuelType) &&
+    typeof car.seats === 'number' &&
+    typeof car.dailyRateInr === 'number' &&
+    typeof car.freeKmPerDay === 'number' &&
+    typeof car.description === 'string' &&
+    typeof car.imageUrl === 'string' &&
+    Array.isArray(car.highlights) &&
+    car.highlights.every((highlight) => typeof highlight === 'string') &&
+    typeof car.status === 'string' &&
+    ['Available', 'Booked', 'Unavailable', 'Under Maintenance'].includes(car.status)
+  );
+}
+
+export function parseSeoCarsBootstrap(serialized: string | null): SeoCarData[] {
+  if (!serialized) return [];
+  try {
+    const value: unknown = JSON.parse(serialized);
+    if (!value || typeof value !== 'object' || !('cars' in value) || !Array.isArray(value.cars)) {
+      console.error('Invalid SEO car bootstrap payload.');
+      return [];
+    }
+    const cars = value.cars.filter(isSeoCarData);
+    if (cars.length !== value.cars.length) {
+      console.error('SEO car bootstrap payload contains invalid vehicle data.');
+    }
+    return cars;
+  } catch (error) {
+    console.error('Unable to parse SEO car bootstrap data.', error);
+    return [];
+  }
+}
+
 export const SEO_PAGES: SeoPageData[] = [
   {
     key: 'home',
     path: '/',
-    title: '24 Self Drive – Self Drive Car Rental in Bhopal',
+    title: 'Self-Drive Car Rental in Bhopal | 24 Self Drive',
     description:
-      'Discover self-drive car rentals in Bhopal with 24 Self Drive. Browse available cars, compare options and book easily online, with convenient pickup and service across Bhopal.',
-    heading: 'Self Drive Car Rental in Bhopal',
+      'Compare current self-drive cars in Bhopal, daily rates, included kilometres and listed pickup options. Check your dates and confirm handover details before booking.',
+    heading: 'Book a Self-Drive Car in Bhopal',
     intro:
       '24 Self Drive offers self-drive cars in Bhopal for city journeys and trips beyond Madhya Pradesh. Browse the current fleet, compare vehicle details and choose a pickup option before booking.',
     sections: [
@@ -76,10 +200,10 @@ export const SEO_PAGES: SeoPageData[] = [
   {
     key: 'bhopal',
     path: '/self-drive-car-rental-bhopal',
-    title: 'Self Drive Cars in Bhopal | 24 Self Drive',
+    title: 'Car Rental Without Driver in Bhopal | 24 Self Drive',
     description:
-      'Find self drive cars in Bhopal for local trips and outstation travel. Compare vehicle types, rates and listed pickup hubs with 24 Self Drive.',
-    heading: 'Self Drive Cars in Bhopal',
+      'Looking for a car rental without a driver in Bhopal? Compare the current fleet, daily rates, included kilometres and listed pickup hubs before requesting your dates.',
+    heading: 'Car Rental Without a Driver in Bhopal',
     intro:
       'Looking for car rental in Bhopal without a driver? Browse the 24 Self Drive fleet, check vehicle specifications and send a booking request for your travel dates.',
     sections: [
@@ -100,7 +224,7 @@ export const SEO_PAGES: SeoPageData[] = [
   {
     key: 'cars',
     path: '/cars',
-    title: 'All Self Drive Cars in Bhopal | 24 Self Drive',
+    title: 'Self-Drive Cars for Rent in Bhopal | 24 Self Drive',
     description:
       'Compare the current 24 Self Drive fleet in Bhopal, including hatchbacks, sedans and SUVs. Review rates and vehicle details before requesting a booking.',
     heading: 'All Self Drive Cars',
@@ -278,11 +402,11 @@ export function slugify(value: string): string {
     .slice(0, 60);
 }
 
-export function getCarSlug(car: Car): string {
+export function getCarSlug(car: Pick<Car, 'id' | 'name' | 'slug'>): string {
   return car.slug || `${slugify(car.name) || 'car'}-${car.id}`;
 }
 
-export function getSeoPage(pathname: string, cars: Car[] = []): SeoPageData | null {
+export function getSeoPage(pathname: string, cars: SeoCarData[] = []): SeoPageData | null {
   const normalizedPath = pathname.replace(/\/+$/, '') || '/';
   const staticPage = SEO_PAGES.find((page) => page.path === normalizedPath);
   if (staticPage) return staticPage;

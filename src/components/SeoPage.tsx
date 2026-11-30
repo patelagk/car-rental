@@ -1,10 +1,12 @@
-import type { Car, SiteSettings } from '../types/rental.ts';
-import { getCarSlug, type SeoPageData } from '../data/seo.ts';
+import type { SiteSettings } from '../types/rental.ts';
+import { getCarSlug, type SeoCarData, type SeoPageData } from '../data/seo.ts';
 
 interface SeoPageProps {
   page: SeoPageData;
-  cars: Car[];
+  cars: SeoCarData[];
   settings: SiteSettings | null;
+  fleetLoading: boolean;
+  fleetError: string | null;
 }
 
 const CATEGORY_LINKS = [
@@ -14,7 +16,7 @@ const CATEGORY_LINKS = [
   { href: '/cars/suv', label: 'SUVs' },
 ];
 
-export function SeoPage({ page, cars, settings }: SeoPageProps) {
+export function SeoPage({ page, cars, settings, fleetLoading, fleetError }: SeoPageProps) {
   const listedCars = page.category
     ? cars.filter((car) => car.category === page.category)
     : ['cars', 'home', 'bhopal'].includes(page.key)
@@ -95,6 +97,16 @@ export function SeoPage({ page, cars, settings }: SeoPageProps) {
                 </a>
               </div>
             </div>
+          )}
+          {page.car && fleetLoading && (
+            <p role="status" className="mt-4 text-sm text-neutral-600">
+              Checking date-specific availability for {page.car.name}…
+            </p>
+          )}
+          {page.car && !fleetLoading && fleetError && (
+            <p role="alert" className="mt-4 text-sm text-red-700">
+              Vehicle details are shown, but live availability could not be refreshed. {fleetError}
+            </p>
           )}
 
           {page.sections.map((section) => (

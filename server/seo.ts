@@ -1,11 +1,14 @@
 import {
   getCarSlug,
+  getPageCanonicalUrl,
+  getPageRobots,
   getSeoPage,
   LIVE_SITE_ORIGIN,
   normalizePrimaryDomainUrl,
   SITE_BRAND_NAME,
   SITE_LOGO_PATH,
   SEO_PAGES,
+  type SeoCarData,
   type SeoPageData,
 } from '../src/data/seo.ts';
 import type { Car, PageSeoOverride, SiteSettings } from '../src/types/rental.ts';
@@ -22,7 +25,32 @@ function escapeXml(value: string): string {
   return escapeHtml(value).replace(/'/g, '&apos;');
 }
 
-function renderPageContent(page: SeoPageData, cars: Car[], settings: SiteSettings): string {
+function toSeoCarData(car: Car): SeoCarData {
+  return {
+    id: car.id,
+    slug: car.slug,
+    name: car.name,
+    brand: car.brand,
+    model: car.model,
+    modelYear: car.modelYear,
+    variant: car.variant,
+    category: car.category,
+    transmission: car.transmission,
+    fuelType: car.fuelType,
+    seats: car.seats,
+    dailyRateInr: car.dailyRateInr,
+    freeKmPerDay: car.freeKmPerDay,
+    description: car.description,
+    seoTitle: car.seoTitle,
+    seoDescription: car.seoDescription,
+    imageAltText: car.imageAltText,
+    imageUrl: car.imageUrl,
+    highlights: car.highlights,
+    status: car.status,
+  };
+}
+
+function renderPageContent(page: SeoPageData, cars: SeoCarData[], settings: SiteSettings): string {
   const listedCars = page.category
     ? cars.filter((car) => car.category === page.category)
     : ['cars', 'home', 'bhopal'].includes(page.key)
@@ -175,7 +203,6 @@ function makeBreadcrumbSchema(page: SeoPageData, origin: string) {
 
 function makeStructuredData(
   page: SeoPageData,
-  cars: Car[],
   settings: SiteSettings,
   origin: string,
 ) {
@@ -264,16 +291,15 @@ export function renderSeoDocument(
   origin: string,
   googleSiteVerification = '',
 ): RenderedSeoPage | null {
-  const page = getSeoPage(pathname, cars);
+  const seoCars = cars.filter((car) => !car.isArchived).map(toSeoCarData);
+  const page = getSeoPage(pathname, seoCars);
   if (!page) return null;
 
   const override: PageSeoOverride = settings.pageSeo?.[page.key] ?? {};
   const title = override.title?.trim() || page.title;
   const description = override.description?.trim() || page.description;
-  const canonical = override.canonicalUrl?.trim()
-    ? normalizePrimaryDomainUrl(override.canonicalUrl.trim())
-    : absoluteUrl(page.path, origin);
-  const robots = override.robots || 'index,follow';
+  const canonical = getPageCanonicalUrl(page, override, origin);
+  const robots = getPageRobots(page, override, seoCars);
   const carImage = page.car?.imageUrl;
   const ogImage =
     override.ogImage ||
@@ -307,60 +333,94 @@ export function renderSeoDocument(
     html = setMetaTag(html, 'name', 'google-site-verification', googleSiteVerification);
   }
 
-  const schema = JSON.stringify(makeStructuredData(page, cars, settings, origin)).replace(/</g, '\\u003c');
+  const schema = JSON.stringify(makeStructuredData(page, settings, origin)).replace(/</g, '\\u003c');
   const schemaTag = `<script type="application/ld+json">${schema}</script>`;
   html = /<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i.test(html)
     ? html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/i, schemaTag)
     : html.replace('</head>', `    ${schemaTag}\n  </head>`);
+  const bootstrap = JSON.stringify({ cars: seoCars }).replace(/</g, '\\u003c');
+  html = html.replace(
+    '</head>',
+    `    <script id="seo-bootstrap" type="application/json">${bootstrap}</script>\n  </head>`,
+  );
   const gaId = settings.ga4MeasurementId || '';
   if (/^G-[A-Z0-9]{4,20}$/.test(gaId)) {
     const analytics = `<script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');</script>`;
     html = html.replace('</head>', `${analytics}\n  </head>`);
   }
 
-  const content = renderPageContent(page, cars, settings);
+  const content = renderPageContent(page, seoCars, settings);
   html = html.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
   return { html, page, canonical, robots };
 }
 
 export function buildRobotsTxt(origin: string): string {
   const siteOrigin = normalizePrimaryDomainUrl(origin).replace(/\/$/, '');
-  return `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${siteOrigin}/sitemap.xml\n`;
+  return `User-agent: *\nAllow: /\nAllow: /api/images/\nDisallow: /api/\n\nSitemap: ${siteOrigin}/sitemap.xml\n`;
 }
 
 export function buildSitemapXml(cars: Car[], settings: SiteSettings, origin: string): string {
   const siteOrigin = normalizePrimaryDomainUrl(origin || LIVE_SITE_ORIGIN).replace(/\/$/, '');
-  const urls = SEO_PAGES.filter((page) => {
-    const override = settings.pageSeo?.[page.key];
-    return override?.robots !== 'noindex,follow' && override?.robots !== 'noindex,nofollow';
-  }).map((page) => {
-    const override = settings.pageSeo?.[page.key]?.canonicalUrl?.trim();
-    const canonical = override
-      ? normalizePrimaryDomainUrl(override)
-      : absoluteUrl(page.path, siteOrigin);
-    return { loc: canonical, lastmod: undefined as string | undefined };
-  });
+  const seoCars = cars.filter((car) => !car.isArchived).map(toSeoCarData);
+  const entries: Array<{ path: string; loc: string; lastmod?: string }> = [];
+
+  for (const page of SEO_PAGES) {
+    const override = settings.pageSeo?.[page.key] ?? {};
+    if (getPageRobots(page, override, seoCars).startsWith('noindex')) continue;
+    entries.push({
+      path: page.path,
+      loc: getPageCanonicalUrl(page, override, siteOrigin),
+    });
+  }
 
   for (const car of cars) {
     if (car.isArchived) continue;
     const path = `/cars/${getCarSlug(car)}`;
-    const override = settings.pageSeo?.[`car:${getCarSlug(car)}`];
-    if (override?.robots === 'noindex,follow' || override?.robots === 'noindex,nofollow') continue;
-    urls.push({
-      loc: override?.canonicalUrl?.trim()
-        ? normalizePrimaryDomainUrl(override.canonicalUrl.trim())
-        : absoluteUrl(path, siteOrigin),
+    const page = getSeoPage(path, seoCars);
+    if (!page) continue;
+    const override = settings.pageSeo?.[page.key] ?? {};
+    if (getPageRobots(page, override, seoCars).startsWith('noindex')) continue;
+    entries.push({
+      path,
+      loc: getPageCanonicalUrl(page, override, siteOrigin),
       lastmod: car.updatedAt ? new Date(car.updatedAt).toISOString().slice(0, 10) : undefined,
     });
   }
 
-  const entries = urls
+  const indexablePagesByPath = new Map(entries.map((entry) => [entry.path, entry]));
+  const includedLocs = new Set<string>();
+  const urls = entries.filter((entry) => {
+    let url: URL;
+    try {
+      url = new URL(entry.loc);
+    } catch {
+      return false;
+    }
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname !== '24selfdrive.com' ||
+      url.origin !== siteOrigin ||
+      url.pathname !== entry.path ||
+      url.search ||
+      url.hash
+    ) {
+      return false;
+    }
+    const canonicalTarget = indexablePagesByPath.get(url.pathname);
+    if (!canonicalTarget || canonicalTarget.loc !== url.toString() || includedLocs.has(url.toString())) {
+      return false;
+    }
+    includedLocs.add(url.toString());
+    return true;
+  });
+
+  const sitemapEntries = urls
     .map(
       ({ loc, lastmod }) =>
         `  <url><loc>${escapeXml(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`,
     )
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
 }
 
 export function getSeoStaticPaths(): string[] {
