@@ -214,7 +214,7 @@ export function CarBookingModal({
                 </div>
                 <div className="px-4 py-3 flex justify-between bg-neutral-50 font-semibold">
                   <dt className="text-neutral-950">Total Payable at Handover</dt>
-                  <dd className="font-mono tabular-nums text-orange-600">
+                  <dd className="font-mono tabular-nums text-orange-700">
                     {formatInr(confirmedBooking.totalPayableInr)}
                   </dd>
                 </div>
@@ -228,7 +228,7 @@ export function CarBookingModal({
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 rounded-lg"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-orange-700 hover:bg-orange-800 rounded-lg"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Send Booking Details on WhatsApp</span>
@@ -317,7 +317,7 @@ export function CarBookingModal({
                   </div>
                   <div className="pt-2 border-t border-neutral-200 flex justify-between text-sm font-bold text-neutral-950">
                     <span>Total at Handover</span>
-                    <span className="font-mono tabular-nums text-orange-600">
+                    <span className="font-mono tabular-nums text-orange-700">
                       {formatInr(totalPayable)}
                     </span>
                   </div>
@@ -465,7 +465,7 @@ export function CarBookingModal({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 py-3 px-5 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+                    className="flex-1 py-3 px-5 text-sm font-semibold text-white bg-orange-700 hover:bg-orange-800 disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                   >
                     {submitting ? 'Confirming Reservation...' : 'Confirm Self-Drive Booking'}
                   </button>

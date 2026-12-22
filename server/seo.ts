@@ -84,7 +84,7 @@ function renderPageContent(page: SeoPageData, cars: SeoCarData[], settings: Site
           <h2 class="font-display text-2xl font-semibold">Rental overview</h2>
           <p class="mt-3 text-neutral-700">₹${page.car.dailyRateInr.toLocaleString('en-IN')} per day · ${page.car.freeKmPerDay} included km per day · ${page.car.seats} seats</p>
           <p class="mt-2 text-sm text-neutral-600">The booking summary shows applicable deposit and charges. Confirm availability for your dates.</p>
-          <a href="/" class="mt-5 inline-flex rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white hover:bg-orange-700">Check availability</a>
+          <a href="/" class="mt-5 inline-flex rounded-lg bg-orange-700 px-5 py-3 font-semibold text-white hover:bg-orange-800">Check availability</a>
         </div>
       </div>`
     : '';
@@ -212,6 +212,15 @@ function makeStructuredData(
     width: 768,
     height: 768,
   };
+  const areaServed = {
+    '@type': 'City',
+    name: 'Bhopal',
+    containedInPlace: {
+      '@type': 'AdministrativeArea',
+      name: 'Madhya Pradesh',
+      containedInPlace: { '@type': 'Country', name: 'India' },
+    },
+  };
   const brand = {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
@@ -219,7 +228,7 @@ function makeStructuredData(
     url: `${origin}/`,
     logo,
     telephone: settings.contactNumber,
-    areaServed: { '@type': 'City', name: 'Bhopal', containedInPlace: 'Madhya Pradesh, India' },
+    areaServed,
   };
   const website = {
     '@type': 'WebSite',
@@ -235,7 +244,7 @@ function makeStructuredData(
     url: `${origin}/`,
     telephone: settings.contactNumber,
     parentOrganization: { '@id': `${origin}/#organization` },
-    areaServed: { '@type': 'City', name: 'Bhopal', containedInPlace: 'Madhya Pradesh, India' },
+    areaServed,
   };
   const graph: Record<string, unknown>[] = [
     brand,

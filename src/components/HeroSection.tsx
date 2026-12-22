@@ -74,7 +74,7 @@ export function HeroSection({
                     e.preventDefault();
                     onSearchAvailability({ hubId, pickupDate, returnDate, category });
                   }}
-                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]"
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold text-white bg-orange-700 hover:bg-orange-800 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0B]"
                 >
                   <Search className="w-4 h-4" />
                   <span>Check Available Cars</span>
@@ -240,7 +240,7 @@ export function HeroSection({
           <div className="lg:col-span-2 sm:col-span-2">
             <button
               type="submit"
-              className="w-full h-11 px-4 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              className="w-full h-11 px-4 text-sm font-semibold text-white bg-orange-700 hover:bg-orange-800 rounded-lg transition-colors duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
             >
               Find Cars
             </button>

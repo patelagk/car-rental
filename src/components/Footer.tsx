@@ -28,7 +28,7 @@ export function Footer({ settings, onNavigateAdmin }: FooterProps) {
             <p className="text-sm text-neutral-400 leading-relaxed max-w-md">
               Trusted self-drive car rental in Bhopal, Madhya Pradesh. Well-maintained MP-04 hatchbacks, executive sedans, and 7-seater SUVs for local commutes and outstation road trips.
             </p>
-            <p className="text-xs text-neutral-500">{BUSINESS_CONTACT.hours}</p>
+            <p className="text-xs text-neutral-400">{BUSINESS_CONTACT.hours}</p>
           </div>
 
           {/* Quick Links */}
@@ -119,7 +119,7 @@ export function Footer({ settings, onNavigateAdmin }: FooterProps) {
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
           <p>© {year} {brandName}. All rights reserved.</p>
           <p>MP-04 Commercial Self-Drive Rentals · Bhopal, Madhya Pradesh</p>
         </div>

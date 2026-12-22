@@ -98,6 +98,29 @@ describe('SEO rendering and sitemap', () => {
     assert.match(rendered.html, /id="seo-bootstrap"/);
     assert.doesNotMatch(rendered.html, /blockedDates|registrationCode|securityDepositInr/);
 
+    const structuredData = rendered.html.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    );
+    assert.ok(structuredData);
+    const graph = (JSON.parse(structuredData[1]) as {
+      '@graph': Array<Record<string, unknown>>;
+    })['@graph'];
+    assert.deepEqual(
+      graph.map((entity) => entity['@type']),
+      ['Organization', 'WebSite', 'AutoRental', 'BreadcrumbList', 'Vehicle'],
+    );
+    for (const entity of graph.filter(
+      (item) => item['@type'] === 'Organization' || item['@type'] === 'AutoRental',
+    )) {
+      const city = entity.areaServed as Record<string, unknown>;
+      const region = city.containedInPlace as Record<string, unknown>;
+      const country = region.containedInPlace as Record<string, unknown>;
+      assert.equal(city['@type'], 'City');
+      assert.equal(region['@type'], 'AdministrativeArea');
+      assert.equal(country['@type'], 'Country');
+      assert.equal(country.name, 'India');
+    }
+
     const bootstrap = rendered.html.match(/<script id="seo-bootstrap" type="application\/json">([\s\S]*?)<\/script>/);
     assert.ok(bootstrap);
     assert.equal(parseSeoCarsBootstrap(bootstrap[1])[0]?.name, sedan.name);

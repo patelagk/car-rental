@@ -91,7 +91,7 @@ export function SeoPage({ page, cars, settings, fleetLoading, fleetError }: SeoP
                 </p>
                 <a
                   href="/"
-                  className="mt-5 inline-flex rounded-lg bg-orange-600 px-5 py-3 font-semibold text-white hover:bg-orange-700"
+                  className="mt-5 inline-flex rounded-lg bg-orange-700 px-5 py-3 font-semibold text-white hover:bg-orange-800"
                 >
                   Check availability
                 </a>
