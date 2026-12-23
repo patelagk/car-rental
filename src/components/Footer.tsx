@@ -1,5 +1,6 @@
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { BUSINESS_CONTACT } from '../data/fleet.ts';
+import { GOOGLE_BUSINESS_PROFILE_URL } from './GoogleBusinessProfileSection.tsx';
 import type { SiteSettings } from '../types/rental.ts';
 import { buildWhatsAppUrl } from '../utils/whatsapp.ts';
 
@@ -113,6 +114,17 @@ export function Footer({ settings, onNavigateAdmin }: FooterProps) {
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Chat on WhatsApp</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={GOOGLE_BUSINESS_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-orange-400 hover:text-orange-300 font-medium"
+                >
+                  <MapPin className="w-4 h-4" />
+                  <span>View on Google Maps</span>
                 </a>
               </li>
             </ul>

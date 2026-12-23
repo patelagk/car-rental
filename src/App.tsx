@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CarBookingModal } from './components/CarBookingModal.tsx';
 import { FleetSection } from './components/FleetSection.tsx';
 import { Footer } from './components/Footer.tsx';
+import {
+  GoogleBusinessProfileSection,
+  GoogleReviewsSection,
+} from './components/GoogleBusinessProfileSection.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { InquiryAndLookupSection } from './components/InquiryAndLookupSection.tsx';
 import { Navbar } from './components/Navbar.tsx';
@@ -259,6 +263,10 @@ export default function App({ initialSeoCars }: AppProps) {
         />
 
         <ProcessAndHubsSection />
+
+        <GoogleBusinessProfileSection />
+
+        <GoogleReviewsSection />
 
         <InquiryAndLookupSection />
       </main>

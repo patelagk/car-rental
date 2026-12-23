@@ -1,5 +1,5 @@
 import { Clock, MapPin, ShieldCheck } from 'lucide-react';
-import { CUSTOMER_STORIES, PICKUP_HUBS } from '../data/fleet.ts';
+import { PICKUP_HUBS } from '../data/fleet.ts';
 import { formatInr } from '../utils/whatsapp.ts';
 
 const PROCESS_STEPS = [
@@ -33,9 +33,9 @@ export function ProcessAndHubsSection() {
       {/* Transparent Tariffs & 3-Step Self-Drive Process */}
       <section id="tariffs" className="bg-neutral-50 py-16 lg:py-20 border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 gap-10 lg:gap-12 items-start">
             {/* Left: How It Works + Tariff Policy */}
-            <div className="lg:col-span-7 space-y-8">
+            <div className="max-w-5xl space-y-8">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-orange-600 mb-2">
                   How Self-Drive Works
@@ -79,28 +79,6 @@ export function ProcessAndHubsSection() {
               </div>
             </div>
 
-            {/* Right: Attributable Customer Proof Adjacent to Claims */}
-            <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-                Bhopal Driver Reviews
-              </p>
-              <div className="space-y-4">
-                {CUSTOMER_STORIES.map((story) => (
-                  <blockquote
-                    key={story.name}
-                    className="bg-white border border-neutral-200 rounded-xl p-6"
-                  >
-                    <p className="text-sm text-neutral-700 leading-relaxed">“{story.quote}”</p>
-                    <footer className="mt-4 pt-3 border-t border-neutral-100">
-                      <p className="font-display text-sm font-semibold text-neutral-950">
-                        {story.name}
-                      </p>
-                      <p className="text-xs text-neutral-500">{story.role}</p>
-                    </footer>
-                  </blockquote>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </section>

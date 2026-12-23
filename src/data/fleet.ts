@@ -306,24 +306,3 @@ export const RENTAL_FAQS = [
       'Yes, our team meets your flight at the Raja Bhoj Airport Arrivals Terminal with minimal paperwork so you can drive out within 10 minutes of landing.',
   },
 ];
-
-export const CUSTOMER_STORIES = [
-  {
-    name: 'Raghavendra Tiwari',
-    role: 'Consultant · Bhopal to Indore & Ujjain',
-    quote:
-      'Picked up the Corolla Altis at Rani Kamlapati Station at 7 AM. Zero waiting, clean cabin, and my ₹3,000 deposit was back in UPI the same evening I returned the keys.',
-  },
-  {
-    name: 'Ananya Deshmukh',
-    role: 'Architect · Weekend Pachmarhi Trip',
-    quote:
-      'Booked the Hyundai Kona Urban on WhatsApp for three days. Handled the ghat climbs effortlessly and averaged over 19 km/l on diesel.',
-  },
-  {
-    name: 'Saurabh Patidar',
-    role: 'Software Lead · Raja Bhoj Airport Pickup',
-    quote:
-      'Landing late at Bhopal Airport used to mean expensive cabs. Having a sanitized Audi A3 ready in the terminal bay made a four-day work trip seamless.',
-  },
-];

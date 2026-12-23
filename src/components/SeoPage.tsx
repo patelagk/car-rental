@@ -1,5 +1,10 @@
 import type { SiteSettings } from '../types/rental.ts';
 import { getCarSlug, type SeoCarData, type SeoPageData } from '../data/seo.ts';
+import {
+  GOOGLE_BUSINESS_PROFILE_URL,
+  GOOGLE_MAPS_EMBED_URL,
+  GoogleBusinessProfileSection,
+} from './GoogleBusinessProfileSection.tsx';
 
 interface SeoPageProps {
   page: SeoPageData;
@@ -190,21 +195,39 @@ export function SeoPage({ page, cars, settings, fleetLoading, fleetError }: SeoP
         )}
 
         {page.key === 'contact' && (
-          <section className="mt-8 rounded-xl bg-neutral-50 p-6">
-            <h2 className="font-display text-xl font-semibold">Business contact</h2>
-            <address className="mt-3 not-italic leading-7 text-neutral-700">
-              <p>{settings?.businessAddress || 'Bhopal, Madhya Pradesh, India'}</p>
-              <p><a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`}>{contactPhone}</a></p>
-              {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
-              {settings?.whatsappNumber && (
-                <p>
-                  <a href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}`}>
-                    Message 24 Self Drive on WhatsApp
-                  </a>
-                </p>
-              )}
-            </address>
-          </section>
+          <>
+            <section className="mt-8 rounded-xl bg-neutral-50 p-6">
+              <h2 className="font-display text-xl font-semibold">Business contact</h2>
+              <address className="mt-3 not-italic leading-7 text-neutral-700">
+                <p>{settings?.businessAddress || 'Bhopal, Madhya Pradesh, India'}</p>
+                <p><a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`}>{contactPhone}</a></p>
+                {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
+                {settings?.whatsappNumber && (
+                  <p>
+                    <a href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}`}>
+                      Message 24 Self Drive on WhatsApp
+                    </a>
+                  </p>
+                )}
+              </address>
+            </section>
+            <div className="mt-8 -mx-4 sm:-mx-6 lg:-mx-8">
+              <GoogleBusinessProfileSection />
+            </div>
+            <section aria-labelledby="google-map-heading" className="mt-8">
+              <h2 id="google-map-heading" className="font-display text-xl font-semibold">
+                Find us on Google Maps
+              </h2>
+              <iframe
+                src={GOOGLE_MAPS_EMBED_URL}
+                title="Google Maps location for 24 Self Drive"
+                className="mt-4 h-[320px] w-full rounded-xl border border-neutral-200 sm:h-[400px]"
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </section>
+          </>
         )}
 
         <nav aria-label="Related pages" className="mt-12 border-t border-neutral-200 pt-6">
@@ -216,8 +239,16 @@ export function SeoPage({ page, cars, settings, fleetLoading, fleetError }: SeoP
         </nav>
       </main>
       <footer className="border-t border-neutral-200 bg-neutral-50">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-neutral-600 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-neutral-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           24 Self Drive · Self-drive car rental in Bhopal, Madhya Pradesh
+          <a
+            href={GOOGLE_BUSINESS_PROFILE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-orange-700 hover:text-orange-800"
+          >
+            View on Google Maps
+          </a>
         </div>
       </footer>
     </div>
