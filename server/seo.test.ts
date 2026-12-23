@@ -5,6 +5,7 @@ import {
   getPageCanonicalUrl,
   getPageRobots,
   getSeoPage,
+  GOOGLE_BUSINESS_PROFILE_URL,
   LIVE_SITE_ORIGIN,
   parseSeoCarsBootstrap,
   SEO_PAGES,
@@ -49,12 +50,18 @@ describe('SEO canonical and indexability rules', () => {
     assert.equal(getPageRobots(bhopal, incorrectHomeOverride, []), 'index,follow');
   });
 
-  it('changes hatchback indexability with inventory or sufficient original content', () => {
+  it('keeps hatchback indexable with original copy even when inventory is empty', () => {
     const page = getSeoPage('/cars/hatchback')!;
     const archivedHatchback: SeoCarData = { ...hatchback, isArchived: true };
+    const thinPage = {
+      ...page,
+      intro: 'A hatchback.',
+      sections: [{ heading: 'Hatchbacks', paragraphs: ['Compare listed cars.'] }],
+    };
 
-    assert.equal(getPageRobots(page, {}, []), 'noindex,follow');
-    assert.equal(getPageRobots(page, {}, [archivedHatchback]), 'noindex,follow');
+    assert.equal(getPageRobots(thinPage, {}, []), 'noindex,follow');
+    assert.equal(getPageRobots(page, {}, []), 'index,follow');
+    assert.equal(getPageRobots(page, {}, [archivedHatchback]), 'index,follow');
     assert.equal(getPageRobots(page, {}, [hatchback]), 'index,follow');
     assert.equal(
       getPageRobots(
@@ -75,6 +82,63 @@ describe('SEO canonical and indexability rules', () => {
 });
 
 describe('SEO rendering and sitemap', () => {
+  it('targets one search intent per landing page and keeps category pages indexable with useful copy', () => {
+    const home = getSeoPage('/')!;
+    const carHire = getSeoPage('/self-drive-car-rental-bhopal')!;
+    const hatchbackPage = getSeoPage('/cars/hatchback')!;
+    const sedanPage = getSeoPage('/cars/sedan')!;
+    const suvPage = getSeoPage('/cars/suv')!;
+
+    assert.match(home.title, /Self Drive Car Rental in Bhopal/);
+    assert.match(home.heading, /Self Drive Car Rental in Bhopal/);
+    assert.match(carHire.title, /Self Drive Car Hire in Bhopal/);
+    assert.match(hatchbackPage.title, /Hatchback on Rent in Bhopal/);
+    assert.match(sedanPage.title, /Sedan on Rent in Bhopal/);
+    assert.match(suvPage.title, /SUV on Rent in Bhopal/);
+    for (const page of [hatchbackPage, sedanPage, suvPage]) {
+      assert.equal(getPageRobots(page, {}, []), 'index,follow');
+      assert.ok(page.faqs?.length);
+    }
+    assert.match((home.faqs ?? []).map((faq) => faq.question).join(' '), /near me/i);
+    assert.match((carHire.faqs ?? []).map((faq) => faq.question).join(' '), /monthly/i);
+  });
+
+  it('renders visible FAQs and matching FAQPage structured data', () => {
+    const template =
+      '<!doctype html><html><head><title>Default</title></head><body><div id="root"></div></body></html>';
+    const rendered = renderSeoDocument(
+      template,
+      '/cars/hatchback',
+      [],
+      DEFAULT_SITE_SETTINGS,
+      LIVE_SITE_ORIGIN,
+    );
+
+    assert.ok(rendered);
+    assert.match(rendered.html, /Frequently asked questions/);
+    const structuredData = rendered.html.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+    );
+    assert.ok(structuredData);
+    const graph = (JSON.parse(structuredData[1]) as {
+      '@graph': Array<Record<string, unknown>>;
+    })['@graph'];
+    const faqPage = graph.find((entity) => entity['@type'] === 'FAQPage');
+    assert.ok(faqPage);
+    const mainEntity = faqPage.mainEntity as Array<Record<string, unknown>>;
+    assert.deepEqual(
+      mainEntity.map((question) => question.name),
+      rendered.page.faqs?.map((faq) => faq.question),
+    );
+    for (const question of mainEntity) {
+      assert.equal(question['@type'], 'Question');
+      assert.equal(
+        (question.acceptedAnswer as Record<string, unknown>)['@type'],
+        'Answer',
+      );
+    }
+  });
+
   it('renders vehicle-specific SEO content and bootstraps only public vehicle fields', () => {
     const template =
       '<!doctype html><html><head><title>Default</title><link rel="canonical" href="/" /></head><body><div id="root"></div></body></html>';
@@ -119,14 +183,20 @@ describe('SEO rendering and sitemap', () => {
       assert.equal(region['@type'], 'AdministrativeArea');
       assert.equal(country['@type'], 'Country');
       assert.equal(country.name, 'India');
+      assert.deepEqual(entity.sameAs, [GOOGLE_BUSINESS_PROFILE_URL]);
+      assert.equal(entity.telephone, DEFAULT_SITE_SETTINGS.contactNumber);
     }
+    assert.equal(
+      graph.find((entity) => entity['@type'] === 'AutoRental')?.name,
+      DEFAULT_SITE_SETTINGS.businessName,
+    );
 
     const bootstrap = rendered.html.match(/<script id="seo-bootstrap" type="application\/json">([\s\S]*?)<\/script>/);
     assert.ok(bootstrap);
     assert.equal(parseSeoCarsBootstrap(bootstrap[1])[0]?.name, sedan.name);
   });
 
-  it('lists unique self-canonical HTTPS pages and excludes empty hatchback categories', () => {
+  it('lists unique self-canonical HTTPS pages, including original-content categories', () => {
     const settings = {
       ...DEFAULT_SITE_SETTINGS,
       pageSeo: {
@@ -142,7 +212,7 @@ describe('SEO rendering and sitemap', () => {
     assert.ok(urls.includes(`${LIVE_SITE_ORIGIN}/`));
     assert.ok(urls.includes(`${LIVE_SITE_ORIGIN}/self-drive-car-rental-bhopal`));
     assert.ok(urls.includes(`${LIVE_SITE_ORIGIN}/cars/${sedan.slug}`));
-    assert.ok(!urls.includes(`${LIVE_SITE_ORIGIN}/cars/hatchback`));
+    assert.ok(urls.includes(`${LIVE_SITE_ORIGIN}/cars/hatchback`));
     for (const url of parsedUrls) {
       assert.equal(url.protocol, 'https:');
       assert.equal(url.hostname, '24selfdrive.com');

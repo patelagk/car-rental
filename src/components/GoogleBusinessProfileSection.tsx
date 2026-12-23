@@ -1,6 +1,8 @@
 import { ExternalLink, MapPin, MessageSquareText } from 'lucide-react';
+import { GOOGLE_BUSINESS_PROFILE_URL } from '../data/seo.ts';
 
-export const GOOGLE_BUSINESS_PROFILE_URL = 'https://share.google/IvJfXgE18S45CrMDL';
+export { GOOGLE_BUSINESS_PROFILE_URL };
+
 export const GOOGLE_MAPS_EMBED_URL =
   'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3669.1375753706593!2d77.39347727531701!3d23.128646079099656!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397c45006366819d%3A0x2570482950e1c112!2s24%20self%20drive!5e0!3m2!1sen!2sin!4v1798002923460!5m2!1sen!2sin';
 

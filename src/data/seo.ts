@@ -3,6 +3,7 @@ import type { Car, CarCategory, PageSeoOverride, SiteSettings } from '../types/r
 export const LIVE_SITE_ORIGIN = 'https://24selfdrive.com';
 export const SITE_BRAND_NAME = '24 Self Drive';
 export const SITE_LOGO_PATH = '/24-self-drive-logo.png';
+export const GOOGLE_BUSINESS_PROFILE_URL = 'https://share.google/IvJfXgE18S45CrMDL';
 export const SELF_CANONICAL_PAGE_KEYS = ['home', 'bhopal'] as const;
 
 export function normalizePrimaryDomainUrl(value: string): string {
@@ -32,6 +33,11 @@ export interface SeoSection {
   items?: string[];
 }
 
+export interface SeoFaq {
+  question: string;
+  answer: string;
+}
+
 export interface SeoPageData {
   key: string;
   path: string;
@@ -40,6 +46,7 @@ export interface SeoPageData {
   heading: string;
   intro: string;
   sections: SeoSection[];
+  faqs?: SeoFaq[];
   category?: CarCategory;
   car?: SeoCarData;
 }
@@ -171,53 +178,82 @@ export const SEO_PAGES: SeoPageData[] = [
   {
     key: 'home',
     path: '/',
-    title: 'Self-Drive Car Rental in Bhopal | 24 Self Drive',
+    title: 'Self Drive Car Rental in Bhopal | 24 Self Drive',
     description:
-      'Compare current self-drive cars in Bhopal, daily rates, included kilometres and listed pickup options. Check your dates and confirm handover details before booking.',
-    heading: 'Book a Self-Drive Car in Bhopal',
+      'Looking for a self drive car rental in Bhopal? Compare hatchbacks, sedans and SUVs, check daily rates and pickup options, and request your dates with 24 Self Drive.',
+    heading: 'Self Drive Car Rental in Bhopal',
     intro:
-      '24 Self Drive offers self-drive cars in Bhopal for city journeys and trips beyond Madhya Pradesh. Browse the current fleet, compare vehicle details and choose a pickup option before booking.',
+      'Find a self drive car in Bhopal for a city trip or a longer journey. Compare the cars currently listed by 24 Self Drive, review each vehicle’s rates and terms, then choose your dates and pickup point.',
     sections: [
       {
-        heading: 'Choose a car for your trip',
+        heading: 'Compare self-drive cars in Bhopal',
         paragraphs: [
-          'Review the vehicle category, transmission, seating, included kilometres and current daily rate before making a booking request. Availability can vary by your selected dates.',
+          'Browse hatchbacks for compact everyday trips, sedans when you need a different balance of cabin and luggage space, or SUVs with the seating capacity shown on each listing. Vehicle features, rates and date-specific availability vary, so check the individual car details before requesting a booking.',
         ],
         items: [
-          'Hatchbacks for compact city travel',
-          'Sedans for extra cabin and luggage space',
-          'SUVs for higher seating and larger groups',
+          'Compare current daily rates and included kilometres.',
+          'Check vehicle transmission, seating and listed features.',
+          'Select dates and a Bhopal pickup option to check availability.',
         ],
       },
       {
-        heading: 'Pickup options in Bhopal',
+        heading: 'Choose a Bhopal pickup point',
         paragraphs: [
-          'Pickup options currently shown by 24 Self Drive include MP Nagar, Raja Bhoj Airport, Rani Kamlapati Station, Arera Colony and Kolar Road. Confirm the selected handover point and any delivery charge during booking.',
+          'Pickup options listed by 24 Self Drive include MP Nagar, Raja Bhoj Airport, Rani Kamlapati Station, Arera Colony and Kolar Road. Choose the most convenient listed point and confirm its handover time and any delivery charge in your booking details.',
         ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Where can I find a self-drive car rental near me in Bhopal?',
+        answer:
+          '24 Self Drive lists pickup options at MP Nagar, Raja Bhoj Airport, Rani Kamlapati Station, Arera Colony and Kolar Road. Select a pickup point when checking your dates and confirm handover details before booking.',
+      },
+      {
+        question: 'How do I book a self-drive car in Bhopal?',
+        answer:
+          'Choose a car, enter your pickup and return dates, select a listed pickup point, then review the vehicle details and booking summary before sending your request.',
+      },
+      {
+        question: 'Can I request a monthly self-drive car rental in Bhopal?',
+        answer:
+          'For a longer rental, contact 24 Self Drive to confirm which cars have a monthly rate, the dates available and the applicable terms. Monthly pricing and availability depend on the selected vehicle.',
       },
     ],
   },
   {
     key: 'bhopal',
     path: '/self-drive-car-rental-bhopal',
-    title: 'Car Rental Without Driver in Bhopal | 24 Self Drive',
+    title: 'Self Drive Car Hire in Bhopal | 24 Self Drive',
     description:
-      'Looking for a car rental without a driver in Bhopal? Compare the current fleet, daily rates, included kilometres and listed pickup hubs before requesting your dates.',
-    heading: 'Car Rental Without a Driver in Bhopal',
+      'Arrange self drive car hire in Bhopal with 24 Self Drive. Review rental terms, pickup options and current vehicle rates, and ask about longer bookings.',
+    heading: 'Self Drive Car Hire in Bhopal',
     intro:
-      'Looking for car rental in Bhopal without a driver? Browse the 24 Self Drive fleet, check vehicle specifications and send a booking request for your travel dates.',
+      'Need car hire without a driver in Bhopal? Compare the 24 Self Drive fleet and the terms shown for each car, then request the vehicle and dates that suit your journey. For longer stays, contact the team to confirm monthly self-drive car rental options, rates and availability.',
     sections: [
       {
-        heading: 'Plan a Bhopal pickup',
+        heading: 'Plan a self-drive car hire in Bhopal',
         paragraphs: [
-          'Select from the pickup options currently listed for MP Nagar, Raja Bhoj Airport, Rani Kamlapati Station, Arera Colony and Kolar Road. Pickup availability and delivery fees depend on the selected hub.',
+          'Choose from the pickup points currently listed for MP Nagar, Raja Bhoj Airport, Rani Kamlapati Station, Arera Colony and Kolar Road. Handover times and delivery fees vary by pickup point; confirm the details for your booking before you travel.',
         ],
       },
       {
-        heading: 'Compare before booking',
+        heading: 'Check rental terms before you book',
         paragraphs: [
-          'Check each car’s category, seating, transmission, fuel type, daily rate and included kilometres. Fleet status is managed by 24 Self Drive; booking requests are checked against the selected dates.',
+          'Compare the category, seating, transmission, fuel type, daily rate and included kilometres on each vehicle listing. Booking availability is date-specific. Review the booking summary for applicable charges, deposit and return details before submitting your request.',
         ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What should I check before hiring a self-drive car?',
+        answer:
+          'Compare the vehicle specifications, included kilometres and rate, and review the deposit and other charges in the booking summary. Confirm your pickup point and return details for the selected dates.',
+      },
+      {
+        question: 'Can I arrange a monthly car hire in Bhopal?',
+        answer:
+          'Contact 24 Self Drive with your preferred car and rental dates to ask about monthly rates and availability. The applicable price and terms depend on the vehicle and dates.',
       },
     ],
   },
@@ -240,57 +276,111 @@ export const SEO_PAGES: SeoPageData[] = [
   {
     key: 'hatchback',
     path: '/cars/hatchback',
-    title: 'Hatchback Car Rental in Bhopal | 24 Self Drive',
+    title: 'Hatchback on Rent in Bhopal | Self Drive Cars | 24 Self Drive',
     description:
-      'Compare hatchback cars for self-drive rental in Bhopal. See listed specifications and rates from 24 Self Drive before checking availability.',
+      'Looking for a hatchback on rent in Bhopal? Compare listed self-drive hatchbacks, features and daily rates from 24 Self Drive, then check your dates.',
     heading: 'Hatchback Cars for Rent in Bhopal',
     intro:
-      'Hatchbacks can suit solo travellers, couples and smaller groups who want a compact vehicle for city errands and nearby journeys. Compare the cars currently listed below.',
+      'Compare hatchbacks for rent in Bhopal from 24 Self Drive. A compact car can be a practical choice for city errands and smaller groups; check each listing for its actual seating, luggage space, transmission and features.',
     category: 'Hatchback',
     sections: [
       {
-        heading: 'Compare hatchbacks',
+        heading: 'Find a hatchback for your Bhopal trip',
         paragraphs: [
-          'Review transmission, seating, fuel type, daily rate and included kilometres for each listed car. Availability depends on your dates and confirmed bookings.',
+          'The hatchbacks listed here have different specifications and rates. Compare the daily price, transmission, fuel type, seating and included kilometres shown on each vehicle card. A listing’s availability can change with your dates, so check the booking flow before making plans.',
         ],
+      },
+      {
+        heading: 'Check the details before booking',
+        paragraphs: [
+          'Consider how many people and bags you will carry, then open a vehicle listing for its equipment and rental terms. Choose your pickup point and dates to check availability; the booking summary shows the charges that apply to your request.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'How much does it cost to rent a hatchback in Bhopal?',
+        answer:
+          'Daily rates depend on the car and your dates. Compare the current rate on each hatchback listing and review the booking summary for applicable charges before sending a request.',
+      },
+      {
+        question: 'How do I choose a hatchback for a self-drive trip?',
+        answer:
+          'Check the listed seating, luggage space, transmission, included kilometres and features, then compare the cars against your passengers, bags and route.',
       },
     ],
   },
   {
     key: 'sedan',
     path: '/cars/sedan',
-    title: 'Sedan Car Rental in Bhopal | 24 Self Drive',
+    title: 'Sedan on Rent in Bhopal | Self Drive Cars | 24 Self Drive',
     description:
-      'Browse sedan cars for self-drive rental in Bhopal. Compare available models, seating, features and listed daily rates from 24 Self Drive.',
+      'Find a sedan on rent in Bhopal for a self-drive trip. Compare listed models, seating, features and daily rates from 24 Self Drive.',
     heading: 'Sedan Cars for Rent in Bhopal',
     intro:
-      'Explore the sedans listed by 24 Self Drive for Bhopal journeys. Compare the vehicle details and current rates to find a suitable option for your trip.',
+      'Browse sedans for rent in Bhopal from 24 Self Drive. Compare the cars currently listed for your journey and use the vehicle details—not the category name alone—to decide which one fits.',
     category: 'Sedan',
     sections: [
       {
-        heading: 'What to compare',
+        heading: 'Compare sedan rental options',
         paragraphs: [
-          'Check cabin and luggage needs, transmission, fuel type and daily pricing. Use the availability checker for your actual pickup and return dates.',
+          'Review seating, luggage capacity, transmission, fuel type and the daily rate shown for each sedan. Vehicle features and prices vary by model. Enter your actual pickup and return dates to check availability before you choose a car.',
         ],
+      },
+      {
+        heading: 'Book a sedan for your dates',
+        paragraphs: [
+          'Select a listed sedan to see its individual features and rental details. Confirm the pickup point, included kilometres and the charges in the booking summary; availability is confirmed for the dates you request.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'What should I compare when renting a sedan?',
+        answer:
+          'Compare the listed seating, luggage capacity, transmission, fuel type, daily rate and included kilometres. Check the specific model and booking terms for your dates.',
+      },
+      {
+        question: 'Can I pick up a rental sedan at the airport?',
+        answer:
+          'Raja Bhoj Airport is one of the pickup options listed by 24 Self Drive. Select it when checking your dates and confirm the handover timing and any delivery fee in your booking details.',
       },
     ],
   },
   {
     key: 'suv',
     path: '/cars/suv',
-    title: 'SUV Rental in Bhopal | 24 Self Drive',
+    title: 'SUV on Rent in Bhopal | Self Drive Cars | 24 Self Drive',
     description:
-      'Compare SUVs available for self-drive rental in Bhopal. Review seating, fuel, transmission and current rates with 24 Self Drive.',
-    heading: 'SUV Rental in Bhopal',
+      'Looking for an SUV on rent in Bhopal? Compare self-drive SUVs, seating, features and current daily rates from 24 Self Drive.',
+    heading: 'SUVs for Rent in Bhopal',
     intro:
-      'Browse the SUVs currently listed for self-drive rental in Bhopal. Compare seating capacity, vehicle features and rates before checking date-specific availability.',
+      'Explore SUVs for rent in Bhopal from 24 Self Drive. Compare the vehicles currently listed and check the seating, luggage capacity, features and rate for each model before requesting your dates.',
     category: 'SUV',
     sections: [
       {
-        heading: 'Choose an SUV for your group',
+        heading: 'Compare self-drive SUVs in Bhopal',
         paragraphs: [
-          'Check the seats and luggage capacity listed for each vehicle and confirm the trip terms at booking. Availability can vary by date.',
+          'SUV seating and luggage space vary by model. Check the capacity, transmission, fuel type, listed features and daily rate on each vehicle card, then compare those details with your group and route.',
         ],
+      },
+      {
+        heading: 'Check SUV availability and rental terms',
+        paragraphs: [
+          'Enter your pickup and return dates to check whether a listed SUV is available. Before submitting a booking request, confirm the selected pickup point, included kilometres and applicable charges shown in the booking summary.',
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: 'Are 5-seater and 7-seater SUVs available for rent in Bhopal?',
+        answer:
+          'Seating capacity varies by the SUVs currently listed. Check the seats shown on each vehicle card and confirm date-specific availability before booking.',
+      },
+      {
+        question: 'What should I check before booking a self-drive SUV?',
+        answer:
+          'Compare seats, luggage capacity, transmission, fuel type, included kilometres and the daily rate. Review the vehicle-specific charges and rental terms in your booking summary.',
       },
     ],
   },

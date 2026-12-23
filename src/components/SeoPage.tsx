@@ -16,9 +16,9 @@ interface SeoPageProps {
 
 const CATEGORY_LINKS = [
   { href: '/cars', label: 'All cars' },
-  { href: '/cars/hatchback', label: 'Hatchbacks' },
-  { href: '/cars/sedan', label: 'Sedans' },
-  { href: '/cars/suv', label: 'SUVs' },
+  { href: '/cars/hatchback', label: 'Hatchback rental in Bhopal' },
+  { href: '/cars/sedan', label: 'Sedan rental in Bhopal' },
+  { href: '/cars/suv', label: 'SUV rental in Bhopal' },
 ];
 
 export function SeoPage({ page, cars, settings, fleetLoading, fleetError }: SeoPageProps) {
@@ -131,6 +131,22 @@ export function SeoPage({ page, cars, settings, fleetLoading, fleetError }: SeoP
               )}
             </section>
           ))}
+
+          {page.faqs && page.faqs.length > 0 && (
+            <section aria-labelledby="page-faqs" className="mt-9">
+              <h2 id="page-faqs" className="font-display text-xl font-semibold sm:text-2xl">
+                Frequently asked questions
+              </h2>
+              <dl className="mt-3 divide-y divide-neutral-200">
+                {page.faqs.map((faq) => (
+                  <div key={faq.question} className="py-4 first:pt-0">
+                    <dt className="font-semibold">{faq.question}</dt>
+                    <dd className="mt-2 leading-7 text-neutral-700">{faq.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
         </article>
 
         {(page.key === 'cars' || page.key === 'home' || page.key === 'bhopal' || page.category) && (

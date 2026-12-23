@@ -3,6 +3,7 @@ import {
   getPageCanonicalUrl,
   getPageRobots,
   getSeoPage,
+  GOOGLE_BUSINESS_PROFILE_URL,
   LIVE_SITE_ORIGIN,
   normalizePrimaryDomainUrl,
   SITE_BRAND_NAME,
@@ -58,9 +59,9 @@ function renderPageContent(page: SeoPageData, cars: SeoCarData[], settings: Site
       : [];
   const categoryLinks = [
     { href: '/cars', label: 'All cars' },
-    { href: '/cars/hatchback', label: 'Hatchbacks' },
-    { href: '/cars/sedan', label: 'Sedans' },
-    { href: '/cars/suv', label: 'SUVs' },
+    { href: '/cars/hatchback', label: 'Hatchback rental in Bhopal' },
+    { href: '/cars/sedan', label: 'Sedan rental in Bhopal' },
+    { href: '/cars/suv', label: 'SUV rental in Bhopal' },
   ];
   const relatedLinks = [
     { href: '/self-drive-car-rental-bhopal', label: 'Self Drive Rental in Bhopal' },
@@ -77,6 +78,17 @@ function renderPageContent(page: SeoPageData, cars: SeoCarData[], settings: Site
       ${section.items?.length ? `<ul class="mt-3 list-disc space-y-2 pl-6 leading-7 text-neutral-700">${section.items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
     </section>
   `).join('');
+  const faqs = page.faqs?.length
+    ? `<section aria-labelledby="page-faqs" class="mt-9">
+        <h2 id="page-faqs" class="font-display text-xl font-semibold sm:text-2xl">Frequently asked questions</h2>
+        <dl class="mt-3 divide-y divide-neutral-200">
+          ${page.faqs.map((faq) => `<div class="py-4 first:pt-0">
+            <dt class="font-semibold">${escapeHtml(faq.question)}</dt>
+            <dd class="mt-2 leading-7 text-neutral-700">${escapeHtml(faq.answer)}</dd>
+          </div>`).join('')}
+        </dl>
+      </section>`
+    : '';
   const carDetail = page.car
     ? `<div class="mt-8 grid gap-8 md:grid-cols-2">
         <img src="${escapeHtml(page.car.imageUrl)}" alt="${escapeHtml(page.car.imageAltText?.trim() || `${page.car.name} ${page.car.category.toLowerCase()} available for self-drive rental in Bhopal`)}" width="800" height="600" fetchpriority="high" decoding="async" class="aspect-[4/3] w-full rounded-xl bg-neutral-100 object-cover" />
@@ -149,6 +161,7 @@ function renderPageContent(page: SeoPageData, cars: SeoCarData[], settings: Site
         <p class="mt-5 max-w-3xl text-base leading-7 text-neutral-700 sm:text-lg">${escapeHtml(page.intro)}</p>
         ${carDetail}
         ${sections}
+        ${faqs}
       </article>
       ${carCards}
       ${contact}
@@ -228,6 +241,7 @@ function makeStructuredData(
     url: `${origin}/`,
     logo,
     telephone: settings.contactNumber,
+    sameAs: [GOOGLE_BUSINESS_PROFILE_URL],
     areaServed,
   };
   const website = {
@@ -244,6 +258,7 @@ function makeStructuredData(
     url: `${origin}/`,
     telephone: settings.contactNumber,
     parentOrganization: { '@id': `${origin}/#organization` },
+    sameAs: [GOOGLE_BUSINESS_PROFILE_URL],
     areaServed,
   };
   const graph: Record<string, unknown>[] = [
@@ -279,6 +294,20 @@ function makeStructuredData(
             : 'https://schema.org/LimitedAvailability',
         seller: { '@id': `${origin}/#business` },
       },
+    });
+  }
+
+  if (page.faqs?.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: page.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
     });
   }
 
